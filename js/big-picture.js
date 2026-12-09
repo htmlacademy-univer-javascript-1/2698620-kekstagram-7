@@ -1,39 +1,44 @@
 import { isEscapeKey } from './util.js';
 
 const COMMENTS_PER_PORTION = 5;
+const AVATAR_SIZE = 35;
 
 const bigPictureElement = document.querySelector('.big-picture');
-const closeButtonElement = bigPictureElement.querySelector('.big-picture__cancel');
+const closeButtonElement = bigPictureElement
+  .querySelector('.big-picture__cancel');
 const imageElement = bigPictureElement.querySelector('.big-picture__img img');
 const likesCountElement = bigPictureElement.querySelector('.likes-count');
 const captionElement = bigPictureElement.querySelector('.social__caption');
-const commentsListElement = bigPictureElement.querySelector('.social__comments');
-const commentCountElement = bigPictureElement.querySelector('.social__comment-count');
-const commentsLoaderElement = bigPictureElement.querySelector('.comments-loader');
+const commentsListElement = bigPictureElement
+  .querySelector('.social__comments');
+const commentCountElement = bigPictureElement
+  .querySelector('.social__comment-count');
+const commentsLoaderElement = bigPictureElement
+  .querySelector('.comments-loader');
 const bodyElement = document.querySelector('body');
 
 let commentsShown = 0;
 let comments = [];
 
 const createComment = (commentData) => {
-  const comment = document.createElement('li');
-  comment.classList.add('social__comment');
+  const commentElement = document.createElement('li');
+  commentElement.classList.add('social__comment');
 
-  const avatar = document.createElement('img');
-  avatar.classList.add('social__picture');
-  avatar.src = commentData.avatar;
-  avatar.alt = commentData.name;
-  avatar.width = 35;
-  avatar.height = 35;
+  const avatarElement = document.createElement('img');
+  avatarElement.classList.add('social__picture');
+  avatarElement.src = commentData.avatar;
+  avatarElement.alt = commentData.name;
+  avatarElement.width = AVATAR_SIZE;
+  avatarElement.height = AVATAR_SIZE;
 
-  const text = document.createElement('p');
-  text.classList.add('social__text');
-  text.textContent = commentData.message;
+  const textElement = document.createElement('p');
+  textElement.classList.add('social__text');
+  textElement.textContent = commentData.message;
 
-  comment.append(avatar);
-  comment.append(text);
+  commentElement.append(avatarElement);
+  commentElement.append(textElement);
 
-  return comment;
+  return commentElement;
 };
 
 const renderComments = () => {
@@ -48,15 +53,16 @@ const renderComments = () => {
 
   const fragment = document.createDocumentFragment();
 
-  for (let i = commentsShown; i < commentsToRender; i++) {
-    const commentElement = createComment(comments[i]);
+  comments.slice(commentsShown, commentsToRender).forEach((comment) => {
+    const commentElement = createComment(comment);
     fragment.append(commentElement);
-  }
+  });
 
   commentsListElement.append(fragment);
   commentsShown = commentsToRender;
 
-  commentCountElement.innerHTML = `${commentsShown} из <span class="comments-count">${comments.length}</span> комментариев`;
+  commentCountElement.innerHTML = `${commentsShown} из
+    <span class="comments-count">${comments.length}</span> комментариев`;
 };
 
 const onCommentsLoaderClick = (evt) => {
@@ -76,6 +82,10 @@ const onDocumentKeydown = (evt) => {
     evt.preventDefault();
     closeBigPicture();
   }
+};
+
+const onCloseButtonClick = () => {
+  closeBigPicture();
 };
 
 const openBigPicture = (data) => {
@@ -101,8 +111,6 @@ function closeBigPicture () {
   commentsShown = 0;
 }
 
-closeButtonElement.addEventListener('click', () => {
-  closeBigPicture();
-});
+closeButtonElement.addEventListener('click', onCloseButtonClick);
 
 export { openBigPicture };
