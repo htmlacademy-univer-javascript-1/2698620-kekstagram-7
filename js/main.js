@@ -6,14 +6,12 @@ import { initFilters } from './filter.js';
 
 const RERENDER_DELAY = 500;
 
-const debouncedRenderThumbnails = debounce(renderThumbnails, RERENDER_DELAY);
-
 initUploadForm();
 
 getData()
   .then((photos) => {
     renderThumbnails(photos);
-    initFilters(photos, debouncedRenderThumbnails);
+    initFilters(photos, debounce(renderThumbnails, RERENDER_DELAY));
   })
   .catch((error) => {
     showAlert(error.message);
