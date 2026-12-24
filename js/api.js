@@ -1,8 +1,8 @@
-const BASE_URL = 'https://29.javascript.htmlacademy.pro';
+const BASE_URL = 'https://32.javascript.htmlacademy.pro/kekstagram';
 
 const Route = {
-  GET_DATA: '/kekstagram/data',
-  SEND_DATA: '/kekstagram',
+  GET_DATA: '/data',
+  SEND_DATA: '/',
 };
 
 const Method = {

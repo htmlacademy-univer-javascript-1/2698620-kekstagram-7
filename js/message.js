@@ -49,7 +49,7 @@ const showMessage = (templateElement, closeButtonSelector) => {
 
   messageElement.style.zIndex = MESSAGE_Z_INDEX;
   activeMessageElement = messageElement;
-  closeButtonElement.addEventListener('click', onCloseButtonClick);
+  closeButtonElement.addEventListener('click', onCloseButtonClick, { once: true });
   document.addEventListener('keydown', onDocumentKeydown);
   bodyElement.addEventListener('click', onBodyClick);
 

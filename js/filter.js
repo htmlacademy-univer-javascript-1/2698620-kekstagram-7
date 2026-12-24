@@ -29,7 +29,7 @@ const getFilteredPictures = (pictures, currentFilter) => {
   }
 };
 
-const initFilters = (loadedPictures, onFilterChange) => {
+const initFilters = (loadedPictures, callback) => {
   const pictures = loadedPictures.slice();
   let activeButtonElement = filterFormElement
     .querySelector(`.${ACTIVE_BUTTON_CLASS}`);
@@ -47,7 +47,7 @@ const initFilters = (loadedPictures, onFilterChange) => {
     clickedButtonElement.classList.add(ACTIVE_BUTTON_CLASS);
     activeButtonElement = clickedButtonElement;
 
-    onFilterChange(getFilteredPictures(pictures, activeButtonElement.id));
+    callback(getFilteredPictures(pictures, activeButtonElement.id));
   };
 
   filterFormElement.addEventListener('click', onFilterFormClick);

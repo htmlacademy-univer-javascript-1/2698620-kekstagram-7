@@ -44,37 +44,7 @@ const photoPreviewElement = formElement
 const effectPreviewElements = formElement
   .querySelectorAll('.effects__preview');
 
-const pristine = new Pristine(formElement, {
-  classTo: 'img-upload__field-wrapper',
-  errorTextParent: 'img-upload__field-wrapper',
-  errorTextClass: 'img-upload__field-wrapper--error',
-});
-
-const blockSubmitButton = () => {
-  submitButtonElement.disabled = true;
-  submitButtonElement.textContent = SubmitButtonText.SENDING;
-};
-
-const unblockSubmitButton = () => {
-  submitButtonElement.disabled = false;
-  submitButtonElement.textContent = SubmitButtonText.IDLE;
-};
-
-const showModal = () => {
-  overlayElement.classList.remove('hidden');
-  bodyElement.classList.add('modal-open');
-  document.addEventListener('keydown', onDocumentKeydown);
-};
-
-const hideModal = () => {
-  formElement.reset();
-  resetScale();
-  resetEffects();
-  pristine.reset();
-  overlayElement.classList.add('hidden');
-  bodyElement.classList.remove('modal-open');
-  document.removeEventListener('keydown', onDocumentKeydown);
-};
+let pristine = null;
 
 const isTextFieldFocused = () =>
   document.activeElement === hashtagFieldElement ||
@@ -88,7 +58,7 @@ const isValidType = (file) => {
 const normalizeTags = (tagString) => tagString
   .trim()
   .split(' ')
-  .filter((tag) => tag.length > 0);
+  .filter(Boolean);
 
 const hasValidTags = (value) =>
   normalizeTags(value).every((tag) => VALID_SYMBOLS.test(tag));
@@ -102,6 +72,85 @@ const hasUniqueTags = (value) => {
 };
 
 const hasValidComment = (value) => value.length <= MAX_COMMENT_LENGTH;
+
+const createPristine = () => {
+  const pristineInstance = new Pristine(formElement, {
+    classTo: 'img-upload__field-wrapper',
+    errorTextParent: 'img-upload__field-wrapper',
+    errorTextClass: 'img-upload__field-wrapper--error',
+  });
+
+  pristineInstance.addValidator(
+    hashtagFieldElement,
+    hasValidTags,
+    ErrorText.INVALID_PATTERN,
+    ValidatorPriority.PATTERN,
+    true
+  );
+
+  pristineInstance.addValidator(
+    hashtagFieldElement,
+    hasUniqueTags,
+    ErrorText.NOT_UNIQUE,
+    ValidatorPriority.UNIQUE,
+    true
+  );
+
+  pristineInstance.addValidator(
+    hashtagFieldElement,
+    hasValidCount,
+    ErrorText.INVALID_COUNT,
+    ValidatorPriority.COUNT,
+    true
+  );
+
+  pristineInstance.addValidator(
+    commentFieldElement,
+    hasValidComment,
+    ErrorText.INVALID_COMMENT
+  );
+
+  return pristineInstance;
+};
+
+const destroyPristine = () => {
+  if (pristine) {
+    pristine.destroy();
+    pristine = null;
+  }
+
+  formElement
+    .querySelectorAll('.pristine-error')
+    .forEach((errorElement) => errorElement.remove());
+};
+
+const blockSubmitButton = () => {
+  submitButtonElement.disabled = true;
+  submitButtonElement.textContent = SubmitButtonText.SENDING;
+};
+
+const unblockSubmitButton = () => {
+  submitButtonElement.disabled = false;
+  submitButtonElement.textContent = SubmitButtonText.IDLE;
+};
+
+const showModal = () => {
+  destroyPristine();
+  pristine = createPristine();
+  overlayElement.classList.remove('hidden');
+  bodyElement.classList.add('modal-open');
+  document.addEventListener('keydown', onDocumentKeydown);
+};
+
+const hideModal = () => {
+  formElement.reset();
+  resetScale();
+  resetEffects();
+  destroyPristine();
+  overlayElement.classList.add('hidden');
+  bodyElement.classList.remove('modal-open');
+  document.removeEventListener('keydown', onDocumentKeydown);
+};
 
 function onDocumentKeydown (evt) {
   if (isEscapeKey(evt) && !isTextFieldFocused() && !isMessageOpen()) {
@@ -146,36 +195,6 @@ const onFormSubmit = (evt) => {
       });
   }
 };
-
-pristine.addValidator(
-  hashtagFieldElement,
-  hasValidTags,
-  ErrorText.INVALID_PATTERN,
-  ValidatorPriority.PATTERN,
-  true
-);
-
-pristine.addValidator(
-  hashtagFieldElement,
-  hasUniqueTags,
-  ErrorText.NOT_UNIQUE,
-  ValidatorPriority.UNIQUE,
-  true
-);
-
-pristine.addValidator(
-  hashtagFieldElement,
-  hasValidCount,
-  ErrorText.INVALID_COUNT,
-  ValidatorPriority.COUNT,
-  true
-);
-
-pristine.addValidator(
-  commentFieldElement,
-  hasValidComment,
-  ErrorText.INVALID_COMMENT
-);
 
 const initUploadForm = () => {
   initScale();

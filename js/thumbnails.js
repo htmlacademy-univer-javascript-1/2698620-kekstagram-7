@@ -8,7 +8,7 @@ const pictureTemplateElement = document.querySelector('#picture')
 const clearThumbnails = () => {
   const thumbnailElements = picturesContainerElement
     .querySelectorAll('.picture');
-  thumbnailElements.forEach((element) => element.remove());
+  thumbnailElements.forEach((thumbnailElement) => thumbnailElement.remove());
 };
 
 const createThumbnail = (photo) => {
